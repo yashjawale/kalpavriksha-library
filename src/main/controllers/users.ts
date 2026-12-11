@@ -1,6 +1,9 @@
 import { prisma } from '../lib/prisma'
 import { Prisma } from '../../../generated/prisma/client'
 
+// Keep in sync with SCHOOL_EMAIL_DOMAIN in src/renderer/src/lib/borrowers.ts
+const SCHOOL_EMAIL_DOMAIN = 'kalpavrikshaacademy.com'
+
 export const usersController = {
   getAll: async (page: number = 1, perPage: number = 10, searchQuery?: string) => {
     const skip = (page - 1) * perPage
@@ -29,6 +32,23 @@ export const usersController = {
     ])
 
     return { users, total }
+  },
+
+  // Lightweight search for the New Issue page: only external (non-school) borrowers,
+  // since school members come from the Google directory. Single query, no count.
+  searchExternal: async (query: string) => {
+    return await prisma.user.findMany({
+      where: {
+        OR: [
+          { name: { contains: query, mode: 'insensitive' } },
+          { email: { contains: query, mode: 'insensitive' } }
+        ],
+        NOT: { email: { endsWith: `@${SCHOOL_EMAIL_DOMAIN}`, mode: 'insensitive' } }
+      },
+      select: { name: true, email: true },
+      take: 10,
+      orderBy: { name: 'asc' }
+    })
   },
 
   getByEmail: async (email: string) => {

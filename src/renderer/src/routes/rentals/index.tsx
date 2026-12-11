@@ -17,6 +17,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '@renderer/components/ui/dialog'
+import { ExternalBadge } from '@renderer/components/ExternalBadge'
 
 export const Route = createFileRoute('/rentals/')({
   component: RentalsPage
@@ -97,8 +98,14 @@ function RentalsPage() {
             >
               {row.original.borrower?.name || 'Unknown'}
             </Link>
-            <span className="text-xs text-muted-foreground truncate" title={row.original.userEmail}>
-              {row.original.userEmail}
+            <span className="flex items-center gap-1 min-w-0">
+              <span
+                className="text-xs text-muted-foreground truncate"
+                title={row.original.userEmail}
+              >
+                {row.original.userEmail}
+              </span>
+              <ExternalBadge email={row.original.userEmail} />
             </span>
           </div>
         )

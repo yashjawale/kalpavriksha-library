@@ -18,6 +18,7 @@ import {
 import { toast } from 'sonner'
 import { CheckCircle2, Circle } from 'lucide-react'
 import { isToday } from 'date-fns'
+import { ExternalBadge } from '@renderer/components/ExternalBadge'
 
 type LoanWithDetails = Awaited<ReturnType<typeof window.api.loans.getReturnsToday>>['loans'][number]
 
@@ -93,8 +94,11 @@ function ReturnsToday() {
               >
                 {borrower.name || 'Unknown User'}
               </Link>
-              <span className="text-xs text-muted-foreground truncate" title={borrower.email}>
-                {borrower.email}
+              <span className="flex items-center gap-1 min-w-0">
+                <span className="text-xs text-muted-foreground truncate" title={borrower.email}>
+                  {borrower.email}
+                </span>
+                <ExternalBadge email={borrower.email} />
               </span>
             </div>
           )

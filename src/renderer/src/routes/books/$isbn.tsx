@@ -6,6 +6,7 @@ import { Pencil, ArrowLeft, AlertTriangle } from 'lucide-react'
 import { format, isToday, addWeeks } from 'date-fns'
 import PageTitle from '@renderer/components/ui/page-title'
 import { TagBadge } from '@renderer/components/TagBadge'
+import { ExternalBadge } from '@renderer/components/ExternalBadge'
 import { EditBookDialog } from '@renderer/components/EditBookDialog'
 import { useState, useMemo } from 'react'
 import { Label } from '@renderer/components/ui/label'
@@ -349,7 +350,10 @@ function SingleBook() {
                         className="p-4 align-middle text-muted-foreground truncate max-w-48"
                         title={loan.borrower.email}
                       >
-                        {loan.borrower.email}
+                        <span className="flex items-center gap-1 min-w-0">
+                          <span className="truncate">{loan.borrower.email}</span>
+                          <ExternalBadge email={loan.borrower.email} />
+                        </span>
                       </td>
                       <td className="p-4 align-middle">
                         {loan.dueDate ? format(new Date(loan.dueDate), 'MMM d, yyyy') : 'None'}
@@ -419,7 +423,10 @@ function SingleBook() {
                       className="p-4 align-middle text-muted-foreground truncate max-w-48"
                       title={loan.borrower.email}
                     >
-                      {loan.borrower.email}
+                      <span className="flex items-center gap-1 min-w-0">
+                        <span className="truncate">{loan.borrower.email}</span>
+                        <ExternalBadge email={loan.borrower.email} />
+                      </span>
                     </td>
                     <td className="p-4 align-middle">
                       {loan.returnedAt ? format(new Date(loan.returnedAt), 'MMM d, yyyy') : '-'}

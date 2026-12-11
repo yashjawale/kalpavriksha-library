@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@renderer/components/u
 import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
 import { Label } from '@renderer/components/ui/label'
-import { X, Info } from 'lucide-react'
+import { X, Info, Check } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@renderer/components/ui/tooltip'
 import { LoginOverlay } from '@renderer/components/LoginOverlay'
 import { Combobox } from '@renderer/components/ui/combobox'
@@ -12,6 +12,13 @@ import { useDebouncedCallback } from '@renderer/hooks/use-debounced-callback'
 import { addWeeks, addMonths, format } from 'date-fns'
 import type { Book } from '@renderer/types/book'
 import { TagBadge } from '@renderer/components/TagBadge'
+import { ExternalBadge } from '@renderer/components/ExternalBadge'
+import {
+  SCHOOL_EMAIL_DOMAIN,
+  isExternalEmail,
+  isValidEmail,
+  normalizeEmail
+} from '@renderer/lib/borrowers'
 import { toast } from 'sonner'
 import {
   Table,
@@ -40,6 +47,12 @@ function NewRentalPage() {
   const [email, setEmail] = useState('')
   const [userSearchResults, setUserSearchResults] = useState<{ name: string; email: string }[]>([])
   const [searchingUsers, setSearchingUsers] = useState(false)
+  const [userQuery, setUserQuery] = useState('')
+  // Name for external borrowers, who are not in the school directory
+  const [externalName, setExternalName] = useState('')
+  // Name of the selected borrower, so the option still shows it after the search results change
+  const [selectedName, setSelectedName] = useState('')
+  const isExternal = !!email && isExternalEmail(email)
 
   const [dueDate, setDueDate] = useState<string>(format(addWeeks(new Date(), 1), 'yyyy-MM-dd'))
 
@@ -130,8 +143,14 @@ function NewRentalPage() {
     }
     setSearchingUsers(true)
     try {
-      const results = await window.api.auth.searchUsers(query)
-      setUserSearchResults(results)
+      // School members come from the Google directory; external borrowers who have
+      // borrowed before only exist in the library database.
+      const [directoryUsers, externalUsers] = await Promise.all([
+        window.api.auth.searchUsers(query),
+        window.api.users.searchExternal(query)
+      ])
+      const pastExternalUsers = externalUsers.map((u) => ({ name: u.name || '', email: u.email }))
+      setUserSearchResults([...directoryUsers, ...pastExternalUsers])
     } catch (err) {
       console.error(err)
     } finally {
@@ -140,8 +159,44 @@ function NewRentalPage() {
   }, 300)
 
   const handleUserSearchInput = (value: string) => {
+    setUserQuery(value)
     debouncedUserSearch('user-search', value)
   }
+
+  const handleSelectBorrower = (val: string) => {
+    const selectedEmail = normalizeEmail(val)
+    setEmail(selectedEmail)
+    setUserQuery('')
+    const known = userSearchResults.find((u) => normalizeEmail(u.email) === selectedEmail)
+    setSelectedName(known?.name || '')
+
+    if (isExternalEmail(selectedEmail)) {
+      // External borrowers are not in the Google directory: prefill a known name, default due date
+      setExternalName(known?.name || '')
+      setDueDate(format(addWeeks(new Date(), 1), 'yyyy-MM-dd'))
+      return
+    }
+
+    setExternalName('')
+    window.api.auth
+      .getUserDetails(selectedEmail)
+      .then((details) => {
+        if (details?.orgUnitPath?.includes('Teachers')) {
+          setDueDate(format(addMonths(new Date(), 1), 'yyyy-MM-dd'))
+          toast.success('Return date set to 1 month for Teacher')
+        } else {
+          setDueDate(format(addWeeks(new Date(), 1), 'yyyy-MM-dd'))
+        }
+      })
+      .catch(console.error)
+  }
+
+  // Offer the typed text as a new external borrower when it is a valid, not-yet-listed email
+  const typedEmail = normalizeEmail(userQuery)
+  const canAddTypedEmail =
+    isValidEmail(typedEmail) &&
+    isExternalEmail(typedEmail) &&
+    !userSearchResults.some((u) => normalizeEmail(u.email) === typedEmail)
 
   const debouncedBookSearch = useDebouncedCallback(async (query: string) => {
     if (!query || query.length < 2) {
@@ -167,8 +222,11 @@ function NewRentalPage() {
       if (!email) {
         throw new Error('Please select or enter an email address')
       }
-      if (!email.endsWith('@kalpavrikshaacademy.com')) {
-        throw new Error('Email must end with @kalpavrikshaacademy.com')
+      if (!isValidEmail(email)) {
+        throw new Error('Please enter a valid email address')
+      }
+      if (isExternal && !externalName.trim()) {
+        throw new Error('Please enter the name of the external borrower')
       }
 
       if (selectedBooks.length === 0) {
@@ -191,7 +249,7 @@ function NewRentalPage() {
       await window.api.loans.create({
         bookIsbns,
         userEmail: email,
-        userName: selectedUser?.name || fallbackName,
+        userName: isExternal ? externalName.trim() : selectedUser?.name || fallbackName,
         dueDate: dueDate ? new Date(dueDate) : null
       })
 
@@ -212,6 +270,22 @@ function NewRentalPage() {
   if (!authStatus.loggedIn) {
     return <LoginOverlay description="You must be logged in to issue books." />
   }
+
+  // Borrower option: name on the first line, email below (cut off with "…" if too long)
+  const renderBorrowerOption = (title: string, optionEmail: string, external: boolean) => (
+    <>
+      <Check className={`mr-2 h-4 w-4 ${email === optionEmail ? 'opacity-100' : 'opacity-0'}`} />
+      <div className="flex flex-col min-w-0">
+        <span className="flex items-center gap-1.5 min-w-0">
+          <span className="truncate">{title}</span>
+          {external && <ExternalBadge email={optionEmail} />}
+        </span>
+        <span className="text-xs text-muted-foreground truncate" title={optionEmail}>
+          {optionEmail}
+        </span>
+      </div>
+    </>
+  )
 
   // Render Combobox custom option
   const renderBookOption = (b: Book) => {
@@ -250,7 +324,9 @@ function NewRentalPage() {
       <div className="flex justify-between items-center mb-4">
         <div>
           <PageTitle title="New Issue" />
-          <p className="text-muted-foreground">Issue books to a library member.</p>
+          <p className="text-muted-foreground">
+            Issue books to a library member or an external borrower.
+          </p>
         </div>
         <Button variant="destructive" asChild>
           <Link to="/rentals">Cancel</Link>
@@ -433,39 +509,77 @@ function NewRentalPage() {
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
+              <div className="flex items-center gap-2">
+                <Label htmlFor="email">Email</Label>
+                <ExternalBadge email={email} />
+              </div>
               <Combobox
                 options={[
-                  ...(email && !userSearchResults.some((u) => u.email === email)
-                    ? [{ label: email, value: email }]
+                  ...(canAddTypedEmail
+                    ? [
+                        {
+                          label: typedEmail,
+                          value: typedEmail,
+                          customNode: renderBorrowerOption('New borrower', typedEmail, true)
+                        }
+                      ]
+                    : []),
+                  ...(email &&
+                  email !== typedEmail &&
+                  !userSearchResults.some((u) => normalizeEmail(u.email) === email)
+                    ? [
+                        {
+                          label: email,
+                          value: email,
+                          customNode: renderBorrowerOption(
+                            externalName || selectedName || email,
+                            email,
+                            isExternalEmail(email)
+                          )
+                        }
+                      ]
                     : []),
                   ...userSearchResults.map((u) => ({
-                    label: `${u.name} (${u.email})`,
-                    value: u.email
+                    label: `${u.name || 'Unknown'} (${u.email})`,
+                    value: normalizeEmail(u.email),
+                    customNode: renderBorrowerOption(
+                      u.name || 'Unknown',
+                      normalizeEmail(u.email),
+                      isExternalEmail(u.email)
+                    )
                   }))
                 ]}
                 value={email}
-                onChange={(val) => {
-                  setEmail(val)
-                  window.api.auth
-                    .getUserDetails(val)
-                    .then((details) => {
-                      if (details?.orgUnitPath?.includes('Teachers')) {
-                        setDueDate(format(addMonths(new Date(), 1), 'yyyy-MM-dd'))
-                        toast.success('Return date set to 1 month for Teacher')
-                      } else {
-                        setDueDate(format(addWeeks(new Date(), 1), 'yyyy-MM-dd'))
-                      }
-                    })
-                    .catch(console.error)
-                }}
+                onChange={handleSelectBorrower}
                 onInputChange={handleUserSearchInput}
-                placeholder="Student Email..."
+                placeholder="Member or external email..."
                 searchPlaceholder="Search name or email..."
                 loading={searchingUsers}
-                emptyText="No user found."
+                emptyText="No user found. Type a full email to lend to someone outside school."
               />
+              {!isExternal && (
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                  <Info className="w-3 h-3 shrink-0" />
+                  Not a school member? Type their full email address.
+                </p>
+              )}
             </div>
+
+            {isExternal && (
+              <div className="grid gap-2">
+                <Label htmlFor="externalName">Borrower name</Label>
+                <Input
+                  id="externalName"
+                  value={externalName}
+                  onChange={(e) => setExternalName(e.target.value)}
+                  placeholder="Full name"
+                />
+                <p className="text-xs text-muted-foreground">
+                  This email is not a @{SCHOOL_EMAIL_DOMAIN} address, so the books will be lent to
+                  an external borrower.
+                </p>
+              </div>
+            )}
 
             <div className="grid gap-2">
               <Label htmlFor="dueDate">Expected return</Label>
@@ -480,7 +594,12 @@ function NewRentalPage() {
             <Button
               className="w-full mt-4"
               onClick={handleCreateRental}
-              disabled={loading || selectedBooks.length === 0 || !email}
+              disabled={
+                loading ||
+                selectedBooks.length === 0 ||
+                !email ||
+                (isExternal && !externalName.trim())
+              }
             >
               {loading ? 'Processing...' : 'Lend books'}
             </Button>

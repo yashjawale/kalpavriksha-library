@@ -86,16 +86,29 @@ export const loansController = {
     userName?: string
     dueDate?: Date | null
   }) => {
+    // Borrowers may be school members or external borrowers with any email address
+    const enteredEmail = data.userEmail.trim()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(enteredEmail)) {
+      throw new Error('Please enter a valid email address.')
+    }
+
     const createdLoans = await prisma.$transaction(async (tx) => {
-      let user = await tx.user.findUnique({
-        where: { email: data.userEmail }
+      // Match existing borrowers case-insensitively so the same person isn't added twice
+      let user = await tx.user.findFirst({
+        where: { email: { equals: enteredEmail, mode: 'insensitive' } }
       })
 
       if (!user) {
         user = await tx.user.create({
-          data: { email: data.userEmail, name: data.userName || null }
+          data: { email: enteredEmail.toLowerCase(), name: data.userName || null }
+        })
+      } else if (!user.name && data.userName) {
+        user = await tx.user.update({
+          where: { email: user.email },
+          data: { name: data.userName }
         })
       }
+      const userEmail = user.email
 
       const books = await tx.book.findMany({
         where: { isbn: { in: data.bookIsbns } },
@@ -122,7 +135,7 @@ export const loansController = {
       await tx.loan.createMany({
         data: data.bookIsbns.map((isbn) => ({
           bookIsbn: isbn,
-          userEmail: data.userEmail,
+          userEmail,
           dueDate: data.dueDate
         }))
       })
@@ -130,27 +143,27 @@ export const loansController = {
       const result = await tx.loan.findMany({
         where: {
           bookIsbn: { in: data.bookIsbns },
-          userEmail: data.userEmail,
+          userEmail,
           borrowedAt: { gte: new Date(Date.now() - 5000) }
         },
         orderBy: { borrowedAt: 'desc' },
         take: data.bookIsbns.length
       })
 
-      return { loans: result, bookMap }
+      return { loans: result, bookMap, userEmail }
     })
 
-    const { loans, bookMap } = createdLoans
+    const { loans, bookMap, userEmail } = createdLoans
 
     const settings = getSettings()
-    if (settings.enableEmails && data.userEmail && loans.length > 0) {
+    if (settings.enableEmails && loans.length > 0) {
       const subject = `[Library] Issuance Confirmation: ${loans.length > 1 ? `${loans.length} books` : 'a book'}`
       const bookData = data.bookIsbns.map((isbn) => ({
         title: bookMap.get(isbn)?.title || isbn,
         isbn
       }))
       const body = generateRentalEmailBody(data.userName || '', bookData, data.dueDate)
-      sendTransactionEmail(data.userEmail, subject, body).catch(console.error)
+      sendTransactionEmail(userEmail, subject, body).catch(console.error)
     }
 
     return loans

@@ -87,6 +87,7 @@ const api = {
   users: {
     getAll: (page?: number, perPage?: number, searchQuery?: string) =>
       ipcRenderer.invoke('users:getAll', page, perPage, searchQuery),
+    searchExternal: (query: string) => ipcRenderer.invoke('users:searchExternal', query),
     getByEmail: (email: string) => ipcRenderer.invoke('users:getByEmail', email),
     updateName: (email: string, name: string) => ipcRenderer.invoke('users:updateName', email, name)
   },
