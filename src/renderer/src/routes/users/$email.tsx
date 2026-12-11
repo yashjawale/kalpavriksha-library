@@ -287,7 +287,7 @@ function UserDetailsPage() {
           </div>
           {isExternal && (
             <p
-              className="text-muted-foreground py-1 px-2 rounded-full border w-fit text-sm"
+              className="py-1 px-2 rounded-full border w-fit text-sm border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-700 dark:bg-amber-900/40 dark:text-amber-200"
               title="Not a school member"
             >
               External borrower

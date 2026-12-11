@@ -14,7 +14,10 @@ export function ExternalBadge({
   return (
     <Badge
       variant="outline"
-      className={cn('text-[10px] px-1.5 py-0 font-normal text-muted-foreground', className)}
+      className={cn(
+        'text-[10px] px-1.5 py-0 font-normal border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-700 dark:bg-amber-900/40 dark:text-amber-200',
+        className
+      )}
       title="External borrower (not a school member)"
     >
       External

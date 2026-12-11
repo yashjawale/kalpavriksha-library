@@ -281,12 +281,7 @@ function NewRentalPage() {
       <div className="flex flex-col min-w-0">
         <span className="flex items-center gap-1.5 min-w-0">
           <span className="truncate">{title}</span>
-          {external && (
-            <ExternalBadge
-              email={optionEmail}
-              className="border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-700 dark:bg-amber-900/40 dark:text-amber-200"
-            />
-          )}
+          {external && <ExternalBadge email={optionEmail} />}
         </span>
         <span className="text-xs text-muted-foreground truncate" title={optionEmail}>
           {optionEmail}
