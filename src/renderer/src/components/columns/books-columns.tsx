@@ -88,7 +88,7 @@ export function getBooksColumns({
                 e.stopPropagation()
                 onTitleClick(isbn)
               }}
-              className="font-medium truncate block hover:underline hover:text-primary transition-colors cursor-pointer"
+              className="font-medium truncate block hover:underline hover:text-primary-link transition-colors cursor-pointer"
             >
               {title || '-'}
             </span>

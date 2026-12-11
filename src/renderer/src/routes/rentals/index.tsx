@@ -93,7 +93,7 @@ function RentalsPage() {
             <Link
               to="/users/$email"
               params={{ email: row.original.userEmail }}
-              className="hover:underline text-primary font-medium truncate"
+              className="hover:underline text-primary-link font-medium truncate"
               title={row.original.borrower?.name || 'Unknown'}
             >
               {row.original.borrower?.name || 'Unknown'}
@@ -118,7 +118,7 @@ function RentalsPage() {
           <Link
             to="/books/$isbn"
             params={{ isbn: row.original.bookIsbn }}
-            className="hover:underline text-primary truncate block"
+            className="hover:underline text-primary-link truncate block"
             title={row.original.book?.title || row.original.bookIsbn}
           >
             {row.original.book?.title || row.original.bookIsbn}

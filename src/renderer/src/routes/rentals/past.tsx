@@ -115,7 +115,7 @@ function PastRentalsPage() {
                       <Link
                         to="/users/$email"
                         params={{ email: loan.userEmail }}
-                        className="hover:underline text-primary truncate"
+                        className="hover:underline text-primary-link truncate"
                         title={loan.borrower?.name || 'Unknown'}
                       >
                         {loan.borrower?.name || 'Unknown'}
@@ -135,7 +135,7 @@ function PastRentalsPage() {
                     <Link
                       to="/books/$isbn"
                       params={{ isbn: loan.bookIsbn }}
-                      className="hover:underline text-primary truncate block"
+                      className="hover:underline text-primary-link truncate block"
                       title={loan.book?.title || loan.bookIsbn}
                     >
                       {loan.book?.title || loan.bookIsbn}
