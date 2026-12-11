@@ -129,7 +129,7 @@ function UpcomingReturns() {
               <Link
                 to="/users/$email"
                 params={{ email: borrower.email }}
-                className="hover:underline text-primary font-medium truncate"
+                className="hover:underline text-primary-link font-medium truncate"
                 title={borrower.name || 'Unknown User'}
               >
                 {borrower.name || 'Unknown User'}
@@ -154,7 +154,7 @@ function UpcomingReturns() {
               <Link
                 to="/books/$isbn"
                 params={{ isbn: row.original.bookIsbn }}
-                className="font-medium line-clamp-1 hover:underline text-primary"
+                className="font-medium line-clamp-1 hover:underline text-primary-link"
                 title={book.title}
               >
                 {book.title}

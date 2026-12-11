@@ -36,6 +36,8 @@
   --popover-foreground: oklch(0.14 0 0);
   --primary: oklch(0.7 0.11 122.83);
   --primary-foreground: oklch(0.99 0 0);
+  /* Darker primary for text links, so they meet WCAG AA contrast on white */
+  --primary-link: oklch(0.55 0.11 122.83);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.2 0 0);
   --muted: oklch(0.97 0 0);
@@ -90,6 +92,7 @@
   --popover-foreground: oklch(0.99 0 0);
   --primary: oklch(0.7 0.11 122.83);
   --primary-foreground: oklch(0.2 0 0);
+  --primary-link: oklch(0.7 0.11 122.83);
   --secondary: oklch(0.27 0 0);
   --secondary-foreground: oklch(0.99 0 0);
   --muted: oklch(0.27 0 0);
@@ -133,6 +136,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-link: var(--primary-link);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);

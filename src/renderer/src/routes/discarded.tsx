@@ -51,7 +51,7 @@ function DiscardedBooks() {
           return (
             <span
               onClick={() => navigate({ to: '/books/$isbn', params: { isbn } })}
-              className="font-medium truncate max-w-64 hover:underline hover:text-primary transition-colors cursor-pointer"
+              className="font-medium truncate max-w-64 hover:underline hover:text-primary-link transition-colors cursor-pointer"
               title={row.getValue('title')}
             >
               {row.getValue('title')}
