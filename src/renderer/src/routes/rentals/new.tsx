@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@renderer/components/u
 import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
 import { Label } from '@renderer/components/ui/label'
-import { X, Info } from 'lucide-react'
+import { X, Info, UserPlus } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@renderer/components/ui/tooltip'
 import { LoginOverlay } from '@renderer/components/LoginOverlay'
 import { Combobox } from '@renderer/components/ui/combobox'
@@ -500,7 +500,22 @@ function NewRentalPage() {
               <Combobox
                 options={[
                   ...(canAddTypedEmail
-                    ? [{ label: `Lend to ${typedEmail} (external borrower)`, value: typedEmail }]
+                    ? [
+                        {
+                          label: `Lend to ${typedEmail} (external borrower)`,
+                          value: typedEmail,
+                          // Icon sits in the checkmark slot so the text lines up with other options
+                          customNode: (
+                            <>
+                              <UserPlus className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
+                              <span>
+                                Lend to <span className="font-medium">{typedEmail}</span>{' '}
+                                <span className="text-muted-foreground">(external borrower)</span>
+                              </span>
+                            </>
+                          )
+                        }
+                      ]
                     : []),
                   ...(email &&
                   email !== typedEmail &&
