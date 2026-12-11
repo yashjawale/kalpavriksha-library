@@ -1,6 +1,6 @@
 {
   "name": "kalpavriksha-library",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "A custom application designed to help keep track of library assets.",
   "main": "./out/main/index.js",
   "author": "yashjawale.in",
