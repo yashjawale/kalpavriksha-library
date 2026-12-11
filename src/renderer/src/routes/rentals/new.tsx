@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@renderer/components/u
 import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
 import { Label } from '@renderer/components/ui/label'
-import { X, Info, UserPlus } from 'lucide-react'
+import { X, Info, Check } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@renderer/components/ui/tooltip'
 import { LoginOverlay } from '@renderer/components/LoginOverlay'
 import { Combobox } from '@renderer/components/ui/combobox'
@@ -50,6 +50,8 @@ function NewRentalPage() {
   const [userQuery, setUserQuery] = useState('')
   // Name for external borrowers, who are not in the school directory
   const [externalName, setExternalName] = useState('')
+  // Name of the selected borrower, so the option still shows it after the search results change
+  const [selectedName, setSelectedName] = useState('')
   const isExternal = !!email && isExternalEmail(email)
 
   const [dueDate, setDueDate] = useState<string>(format(addWeeks(new Date(), 1), 'yyyy-MM-dd'))
@@ -168,10 +170,11 @@ function NewRentalPage() {
     const selectedEmail = normalizeEmail(val)
     setEmail(selectedEmail)
     setUserQuery('')
+    const known = userSearchResults.find((u) => normalizeEmail(u.email) === selectedEmail)
+    setSelectedName(known?.name || '')
 
     if (isExternalEmail(selectedEmail)) {
       // External borrowers are not in the Google directory: prefill a known name, default due date
-      const known = userSearchResults.find((u) => normalizeEmail(u.email) === selectedEmail)
       setExternalName(known?.name || '')
       setDueDate(format(addWeeks(new Date(), 1), 'yyyy-MM-dd'))
       return
@@ -270,6 +273,22 @@ function NewRentalPage() {
   if (!authStatus.loggedIn) {
     return <LoginOverlay description="You must be logged in to issue books." />
   }
+
+  // Borrower option: name on the first line, email below (cut off with "…" if too long)
+  const renderBorrowerOption = (title: string, optionEmail: string, external: boolean) => (
+    <>
+      <Check className={`mr-2 h-4 w-4 ${email === optionEmail ? 'opacity-100' : 'opacity-0'}`} />
+      <div className="flex flex-col min-w-0">
+        <span className="flex items-center gap-1.5 min-w-0">
+          <span className="truncate">{title}</span>
+          {external && <ExternalBadge email={optionEmail} />}
+        </span>
+        <span className="text-xs text-muted-foreground truncate" title={optionEmail}>
+          {optionEmail}
+        </span>
+      </div>
+    </>
+  )
 
   // Render Combobox custom option
   const renderBookOption = (b: Book) => {
@@ -502,29 +521,35 @@ function NewRentalPage() {
                   ...(canAddTypedEmail
                     ? [
                         {
-                          label: `Lend to ${typedEmail} (external borrower)`,
+                          label: typedEmail,
                           value: typedEmail,
-                          // Icon sits in the checkmark slot so the text lines up with other options
-                          customNode: (
-                            <>
-                              <UserPlus className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
-                              <span>
-                                Lend to <span className="font-medium">{typedEmail}</span>{' '}
-                                <span className="text-muted-foreground">(external borrower)</span>
-                              </span>
-                            </>
-                          )
+                          customNode: renderBorrowerOption('New borrower', typedEmail, true)
                         }
                       ]
                     : []),
                   ...(email &&
                   email !== typedEmail &&
                   !userSearchResults.some((u) => normalizeEmail(u.email) === email)
-                    ? [{ label: email, value: email }]
+                    ? [
+                        {
+                          label: email,
+                          value: email,
+                          customNode: renderBorrowerOption(
+                            externalName || selectedName || email,
+                            email,
+                            isExternalEmail(email)
+                          )
+                        }
+                      ]
                     : []),
                   ...userSearchResults.map((u) => ({
-                    label: `${u.name || 'Unknown'} (${u.email})${isExternalEmail(u.email) ? ' · External' : ''}`,
-                    value: normalizeEmail(u.email)
+                    label: `${u.name || 'Unknown'} (${u.email})`,
+                    value: normalizeEmail(u.email),
+                    customNode: renderBorrowerOption(
+                      u.name || 'Unknown',
+                      normalizeEmail(u.email),
+                      isExternalEmail(u.email)
+                    )
                   }))
                 ]}
                 value={email}
