@@ -48,7 +48,7 @@ function NewRentalPage() {
   const [userSearchResults, setUserSearchResults] = useState<{ name: string; email: string }[]>([])
   const [searchingUsers, setSearchingUsers] = useState(false)
   const [userQuery, setUserQuery] = useState('')
-  // Name for outside borrowers, who are not in the school directory
+  // Name for external borrowers, who are not in the school directory
   const [externalName, setExternalName] = useState('')
   const isExternal = !!email && isExternalEmail(email)
 
@@ -141,7 +141,7 @@ function NewRentalPage() {
     }
     setSearchingUsers(true)
     try {
-      // School members come from the Google directory; outside borrowers who have
+      // School members come from the Google directory; external borrowers who have
       // borrowed before only exist in the library database.
       const [directoryUsers, libraryUsers] = await Promise.all([
         window.api.auth.searchUsers(query),
@@ -170,7 +170,7 @@ function NewRentalPage() {
     setUserQuery('')
 
     if (isExternalEmail(selectedEmail)) {
-      // Outside borrowers are not in the Google directory: prefill a known name, default due date
+      // External borrowers are not in the Google directory: prefill a known name, default due date
       const known = userSearchResults.find((u) => normalizeEmail(u.email) === selectedEmail)
       setExternalName(known?.name || '')
       setDueDate(format(addWeeks(new Date(), 1), 'yyyy-MM-dd'))
@@ -191,7 +191,7 @@ function NewRentalPage() {
       .catch(console.error)
   }
 
-  // Offer the typed text as a new outside borrower when it is a valid, not-yet-listed email
+  // Offer the typed text as a new external borrower when it is a valid, not-yet-listed email
   const typedEmail = normalizeEmail(userQuery)
   const canAddTypedEmail =
     isValidEmail(typedEmail) &&
@@ -226,7 +226,7 @@ function NewRentalPage() {
         throw new Error('Please enter a valid email address')
       }
       if (isExternal && !externalName.trim()) {
-        throw new Error('Please enter the name of the outside borrower')
+        throw new Error('Please enter the name of the external borrower')
       }
 
       if (selectedBooks.length === 0) {
@@ -309,7 +309,7 @@ function NewRentalPage() {
         <div>
           <PageTitle title="New Issue" />
           <p className="text-muted-foreground">
-            Issue books to a library member or an outside borrower.
+            Issue books to a library member or an external borrower.
           </p>
         </div>
         <Button variant="destructive" asChild>
@@ -500,7 +500,7 @@ function NewRentalPage() {
               <Combobox
                 options={[
                   ...(canAddTypedEmail
-                    ? [{ label: `Lend to ${typedEmail} (outside borrower)`, value: typedEmail }]
+                    ? [{ label: `Lend to ${typedEmail} (external borrower)`, value: typedEmail }]
                     : []),
                   ...(email &&
                   email !== typedEmail &&
@@ -508,14 +508,14 @@ function NewRentalPage() {
                     ? [{ label: email, value: email }]
                     : []),
                   ...userSearchResults.map((u) => ({
-                    label: `${u.name || 'Unknown'} (${u.email})${isExternalEmail(u.email) ? ' · Outside' : ''}`,
+                    label: `${u.name || 'Unknown'} (${u.email})${isExternalEmail(u.email) ? ' · External' : ''}`,
                     value: normalizeEmail(u.email)
                   }))
                 ]}
                 value={email}
                 onChange={handleSelectBorrower}
                 onInputChange={handleUserSearchInput}
-                placeholder="Member or outside email..."
+                placeholder="Member or external email..."
                 searchPlaceholder="Search name or email..."
                 loading={searchingUsers}
                 emptyText="No user found. Type a full email to lend to someone outside school."
@@ -539,7 +539,7 @@ function NewRentalPage() {
                 />
                 <p className="text-xs text-muted-foreground">
                   This email is not a @{SCHOOL_EMAIL_DOMAIN} address, so the books will be lent to
-                  an outside borrower.
+                  an external borrower.
                 </p>
               </div>
             )}

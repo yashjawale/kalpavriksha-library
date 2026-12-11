@@ -95,7 +95,7 @@ function UserDetailsPage() {
       const googleData = await window.api.auth.getUserDetails(email)
       return googleData?.orgUnitPath ?? null
     },
-    // Outside borrowers are not in the school's Google directory
+    // External borrowers are not in the school's Google directory
     enabled: authStatus.loggedIn && !isExternal,
     staleTime: 300_000
   })
@@ -290,7 +290,7 @@ function UserDetailsPage() {
               className="text-muted-foreground py-1 px-2 rounded-full border w-fit text-sm"
               title="Not a school member"
             >
-              Outside borrower
+              External borrower
             </p>
           )}
           {!isExternal && orgUnit && orgUnit !== '/' && (

@@ -86,7 +86,7 @@ export const loansController = {
     userName?: string
     dueDate?: Date | null
   }) => {
-    // Borrowers may be school members or outside borrowers with any email address
+    // Borrowers may be school members or external borrowers with any email address
     const enteredEmail = data.userEmail.trim()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(enteredEmail)) {
       throw new Error('Please enter a valid email address.')

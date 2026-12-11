@@ -2,7 +2,7 @@ import { Badge } from '@renderer/components/ui/badge'
 import { cn } from '@renderer/lib/utils'
 import { isExternalEmail } from '@renderer/lib/borrowers'
 
-/** Small "Outside" marker rendered next to borrowers who are not school members. */
+/** Small "External" marker rendered next to borrowers who are not school members. */
 export function ExternalBadge({
   email,
   className
@@ -15,9 +15,9 @@ export function ExternalBadge({
     <Badge
       variant="outline"
       className={cn('text-[10px] px-1.5 py-0 font-normal text-muted-foreground', className)}
-      title="Outside borrower (not a school member)"
+      title="External borrower (not a school member)"
     >
-      Outside
+      External
     </Badge>
   )
 }
