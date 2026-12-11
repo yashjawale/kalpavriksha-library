@@ -18,6 +18,7 @@ import { ArrowRight, Search } from 'lucide-react'
 import PageTitle from '@renderer/components/ui/page-title'
 import { PaginationBar } from '@renderer/components/ui/pagination-bar'
 import { Button } from '@renderer/components/ui/button'
+import { ExternalBadge } from '@renderer/components/ExternalBadge'
 
 export const Route = createFileRoute('/users/')({
   component: UsersPage
@@ -119,8 +120,11 @@ function UsersPage() {
                     <TableCell className="py-2 font-medium truncate" title={user.name || 'Unknown'}>
                       {user.name || 'Unknown'}
                     </TableCell>
-                    <TableCell className="py-2 truncate" title={user.email}>
-                      {user.email}
+                    <TableCell className="py-2" title={user.email}>
+                      <span className="flex items-center gap-1 min-w-0">
+                        <span className="truncate">{user.email}</span>
+                        <ExternalBadge email={user.email} />
+                      </span>
                     </TableCell>
                     <TableCell className="py-2">{user._count?.loans || 0}</TableCell>
                     <TableCell className="py-2 text-right">

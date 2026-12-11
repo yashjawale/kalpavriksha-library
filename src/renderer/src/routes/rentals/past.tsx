@@ -16,6 +16,7 @@ import { Search } from 'lucide-react'
 import PageTitle from '@renderer/components/ui/page-title'
 import { format } from 'date-fns'
 import { PaginationBar } from '@renderer/components/ui/pagination-bar'
+import { ExternalBadge } from '@renderer/components/ExternalBadge'
 
 export const Route = createFileRoute('/rentals/past')({
   component: PastRentalsPage
@@ -119,11 +120,14 @@ function PastRentalsPage() {
                       >
                         {loan.borrower?.name || 'Unknown'}
                       </Link>
-                      <span
-                        className="text-xs text-muted-foreground truncate"
-                        title={loan.userEmail}
-                      >
-                        {loan.userEmail}
+                      <span className="flex items-center gap-1 min-w-0">
+                        <span
+                          className="text-xs text-muted-foreground truncate"
+                          title={loan.userEmail}
+                        >
+                          {loan.userEmail}
+                        </span>
+                        <ExternalBadge email={loan.userEmail} />
                       </span>
                     </div>
                   </TableCell>

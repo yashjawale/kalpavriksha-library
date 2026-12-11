@@ -28,6 +28,7 @@ import { addWeeks, format, isToday } from 'date-fns'
 import PageTitle from '@renderer/components/ui/page-title'
 import { TagBadge } from '@renderer/components/TagBadge'
 import { PaginationBar } from '@renderer/components/ui/pagination-bar'
+import { isExternalEmail } from '@renderer/lib/borrowers'
 
 export const Route = createFileRoute('/users/$email')({
   component: UserDetailsPage
@@ -86,13 +87,16 @@ function UserDetailsPage() {
     staleTime: 30_000
   })
 
+  const isExternal = isExternalEmail(email)
+
   const { data: orgUnit } = useQuery({
     queryKey: ['user-org', email],
     queryFn: async () => {
       const googleData = await window.api.auth.getUserDetails(email)
       return googleData?.orgUnitPath ?? null
     },
-    enabled: authStatus.loggedIn,
+    // Outside borrowers are not in the school's Google directory
+    enabled: authStatus.loggedIn && !isExternal,
     staleTime: 300_000
   })
 
@@ -281,7 +285,15 @@ function UserDetailsPage() {
               <Pencil className="w-4 h-4" />
             </Button>
           </div>
-          {orgUnit && orgUnit !== '/' && (
+          {isExternal && (
+            <p
+              className="text-muted-foreground py-1 px-2 rounded-full border w-fit text-sm"
+              title="Not a school member"
+            >
+              Outside borrower
+            </p>
+          )}
+          {!isExternal && orgUnit && orgUnit !== '/' && (
             <p className="text-primary py-1 px-2 rounded-full border border-primary w-fit text-sm">
               {orgUnit.startsWith('/') ? orgUnit.slice(1) : orgUnit}
             </p>
