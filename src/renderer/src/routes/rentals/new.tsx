@@ -145,14 +145,11 @@ function NewRentalPage() {
     try {
       // School members come from the Google directory; external borrowers who have
       // borrowed before only exist in the library database.
-      const [directoryUsers, libraryUsers] = await Promise.all([
+      const [directoryUsers, externalUsers] = await Promise.all([
         window.api.auth.searchUsers(query),
-        window.api.users.getAll(1, 10, query).then((r) => r.users)
+        window.api.users.searchExternal(query)
       ])
-      const seen = new Set(directoryUsers.map((u) => normalizeEmail(u.email)))
-      const pastExternalUsers = libraryUsers
-        .filter((u) => isExternalEmail(u.email) && !seen.has(normalizeEmail(u.email)))
-        .map((u) => ({ name: u.name || '', email: u.email }))
+      const pastExternalUsers = externalUsers.map((u) => ({ name: u.name || '', email: u.email }))
       setUserSearchResults([...directoryUsers, ...pastExternalUsers])
     } catch (err) {
       console.error(err)

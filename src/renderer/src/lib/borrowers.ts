@@ -1,4 +1,4 @@
-/** Email domain used by school members (students and staff). */
+/** Email domain used by school members (students and staff). Keep in sync with src/main/controllers/users.ts */
 export const SCHOOL_EMAIL_DOMAIN = 'kalpavrikshaacademy.com'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
